@@ -1,0 +1,38 @@
+{% extends "index.html" %} {% block content %}
+<div class="container mt-5">
+  <div class="card">
+    <div class="card-header text-white">
+      <h2 class="mb-0">{{ action }} Subject</h2>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="id_subject_name" class="form-label">Subject Name</label>
+          <input
+            type="text"
+            name="subject_name"
+            class="form-control m-3"
+            id="id_subject_name"
+            value="{{ form.subject_name.value|default_if_none:'' }}"
+            
+          />
+        </div>
+        <button type="submit" class="btn btn-success">{{ action }}</button>
+        <a href="{% url 'subject_index' %}" class="btn btn-secondary">Cancel</a>
+      </form>
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        <ul>
+          {% for field in form %} {% for error in field.errors %}
+          <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+          {% endfor %} {% endfor %} {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

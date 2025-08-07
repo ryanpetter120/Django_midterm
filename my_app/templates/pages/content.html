@@ -1,0 +1,239 @@
+{% extends "index.html" %} {% load static %} {% block content %}
+
+
+<section class="content">
+  <div class="row">
+    <div class="col-md-3 col-sm-6 col-xs-12">
+      <div class="panel panel-primary" >
+        <div class="panel-heading">
+          <h3 class="panel-title"><i class="fa fa-tag"></i> Total Products</h3>
+        </div>
+        <div class="panel-body text-center">
+          <h1>{{ product_count }}</h1>
+          <p>Products Available</p>
+          <a href="/product/index" class="btn btn-primary btn-sm">
+            View Products <i class="fa fa-arrow-circle-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+      <div class="panel panel-success">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <i class="fa fa-clone"></i> Total Variants
+          </h3>
+        </div>
+        <div class="panel-body text-center">
+          <h1>{{ varient_count }}</h1>
+          <p>Product Variants</p>
+          <a href="/varient/index" class="btn btn-success btn-sm">
+            View Variants <i class="fa fa-arrow-circle-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+      <div class="panel panel-warning">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <i class="fa fa-folder"></i> Total Categories
+          </h3>
+        </div>
+        <div class="panel-body text-center">
+          <h1>{{ category_count }}</h1>
+          <p>Product Categories</p>
+          <a href="/category/index" class="btn btn-warning btn-sm">
+            View Categories <i class="fa fa-arrow-circle-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+      <div class="panel panel-danger">
+        <div class="panel-heading">
+          <h3 class="panel-title"><i class="fa fa-users"></i> Total Users</h3>
+        </div>
+        <div class="panel-body text-center">
+          <h1>{{ user_count }}</h1>
+          <p>Registered Users</p>
+          <a href="/user/index" class="btn btn-danger btn-sm">
+            View Users <i class="fa fa-arrow-circle-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <section class="col-lg-6 connectedSortable">
+      <div class="panel panel-primary">
+        <div class="panel-heading">
+          <h3 class="panel-title"><i class="fa fa-tag"></i> Recent Products</h3>
+          <div class="pull-right">
+            <button
+              type="button"
+              class="btn btn-primary btn-xs"
+              data-widget="collapse"
+            >
+              <i class="fa fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <ul class="list-group">
+            {% for product in recent_products %}
+            <li class="list-group-item">
+              <a href="/product/index" class="text-primary">
+                {{ product.name|default:"Unnamed Product" }}
+                <span class="label label-info pull-right"
+                  >{{ product.category__name|default:"No Category" }}</span
+                >
+              </a>
+              <div class="text-muted">
+                Price: ${{ product.price|floatformat:2 }} | Quantity: {{
+                product.quantity }} {{ product.unit__name|default:"No Unit" }}
+              </div>
+            </li>
+            {% empty %}
+            <li class="list-group-item">No recent products.</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="panel-footer text-center">
+          <a href="/product/index" class="btn btn-primary btn-sm"
+            >View All Products</a
+          >
+        </div>
+      </div>
+      <div class="panel panel-info" >
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <i class="fa fa-clone"></i> Recent Variants
+          </h3>
+          <div class="pull-right">
+            <button
+              type="button"
+              class="btn btn-info btn-xs"
+              data-widget="collapse"
+            >
+              <i class="fa fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <ul class="list-group">
+            {% for varient in recent_variants %}
+            <li class="list-group-item">
+              <a href="/varient/index" class="text-info">
+                Variant #{{ varient.id }}
+                <span class="label label-warning pull-right"
+                  >{{ varient.product__name|default:"No Product" }}</span
+                >
+              </a>
+              <div class="text-muted">
+                Price: ${{ varient.price|floatformat:2 }} | Quantity: {{
+                varient.quantity }} {{ varient.unit__name|default:"No Unit" }}
+              </div>
+            </li>
+            {% empty %}
+            <li class="list-group-item">No recent variants.</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="panel-footer text-center">
+          <a href="/varient/index" class="btn btn-info btn-sm"
+            >View All Variants</a
+          >
+        </div>
+      </div>
+    </section>
+    <section class="col-lg-6 connectedSortable">
+      <div class="panel panel-success">
+        <div class="panel-heading">
+          <h3 class="panel-title"><i class="fa fa-users"></i> Recent Users</h3>
+          <div class="pull-right">
+            <button
+              type="button"
+              class="btn btn-success btn-xs"
+              data-widget="collapse"
+            >
+              <i class="fa fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Date Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in recent_users %}
+              <tr>
+                <td>
+                  <a href="/user/index" class="text-success"
+                    >{{ user.username }}</a
+                  >
+                </td>
+                <td>{{ user.date_joined|date:"M d, Y H:i" }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="2">No recent users.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-footer text-center">
+          <a href="/user/index" class="btn btn-success btn-sm"
+            >View All Users</a
+          >
+        </div>
+      </div>
+      <div class="panel panel-warning" >
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <i class="fa fa-folder"></i> Recent Categories
+          </h3>
+          <div class="pull-right">
+            <button
+              type="button"
+              class="btn btn-warning btn-xs"
+              data-widget="collapse"
+            >
+              <i class="fa fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <ul class="list-group">
+            {% for category in recent_categories %}
+            <li class="list-group-item">
+              <a href="/category/index" class="text-warning">
+                {{ category.name|default:"Unnamed Category" }}
+                <span class="label label-success pull-right"
+                  >{{ category.created_at|date:"M d, Y" }}</span
+                >
+              </a>
+              <div class="text-muted">
+                Products in Category: {{ category.product_count|default:0 }}
+              </div>
+            </li>
+            {% empty %}
+            <li class="list-group-item">No recent categories.</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="panel-footer text-center">
+          <a href="/category/index" class="btn btn-warning btn-sm"
+            >View All Categories</a
+          >
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}

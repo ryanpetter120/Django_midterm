@@ -1,0 +1,142 @@
+{% extends "index.html" %}
+{% load static %}
+
+{% block page_title %}
+{{ page_name|default:"Varient Form" }}
+<small>{{ page_subtitle|default:"Manage varient" }}</small>
+{% endblock %}
+
+{% block breadcrumb %}
+<li><a href="{% url 'content' %}"><i class="fa fa-dashboard"></i> Home</a></li>
+<li><a href="{% url 'varient_index' %}">Varients</a></li>
+<li class="active">{{ page_name|default:"Varient Form" }}</li>
+{% endblock %}
+
+{% block content %}
+<section class="content">
+  <div class="row">
+    <div class="col-md-6 col-md-offset-3">
+      <div class="box box-primary">
+        <div class="box-header with-border">
+          <h3 class="box-title">{{ action }} Varient</h3>
+        </div>
+        <div class="box-body">
+          <form method="post" role="form">
+            {% csrf_token %}
+            {% if form.errors %}
+              <div class="alert alert-danger alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                <h4><i class="icon fa fa-exclamation-circle"></i> Errors:</h4>
+                <ul>
+                  {% for field in form %}
+                    {% for error in field.errors %}
+                      <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                  {% endfor %}
+                  {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            <div class="form-group {% if form.product.errors %}has-error{% endif %}">
+              <label for="id_product">Product <span class="text-red">*</span></label>
+              <select
+                name="product"
+                id="id_product"
+                class="form-control select2"
+                style="width: 100%;"
+                required
+              >
+                <option value="" disabled {% if not form.product.value %}selected{% endif %}>Select a product</option>
+                {% for p in form.product.field.queryset %}
+                  <option
+                    value="{{ p.id }}"
+                    {% if p.id|stringformat:"s" == form.product.value|stringformat:"s" %}selected{% endif %}
+                  >{{ p.name }}</option>
+                {% endfor %}
+              </select>
+              {% if form.product.errors %}
+                <span class="help-block">{{ form.product.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group {% if form.unit.errors %}has-error{% endif %}">
+              <label for="id_unit">Unit <span class="text-red">*</span></label>
+              <select
+                name="unit"
+                id="id_unit"
+                class="form-control select2"
+                style="width: 100%;"
+                required
+              >
+                <option value="" disabled {% if not form.unit.value %}selected{% endif %}>Select a unit</option>
+                {% for u in form.unit.field.queryset %}
+                  <option
+                    value="{{ u.id }}"
+                    {% if u.id|stringformat:"s" == form.unit.value|stringformat:"s" %}selected{% endif %}
+                  >{{ u.name }}</option>
+                {% endfor %}
+              </select>
+              {% if form.unit.errors %}
+                <span class="help-block">{{ form.unit.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group {% if form.price.errors %}has-error{% endif %}">
+              <label for="id_price">Price <span class="text-red">*</span></label>
+              <div class="input-group">
+                <span class="input-group-addon"><i class="fa fa-dollar"></i></span>
+                <input
+                  type="number"
+                  step="0.01"
+                  name="price"
+                  class="form-control"
+                  id="id_price"
+                  value="{{ form.price.value|default_if_none:'' }}"
+                  required
+                >
+              </div>
+              {% if form.price.errors %}
+                <span class="help-block">{{ form.price.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group {% if form.quantity.errors %}has-error{% endif %}">
+              <label for="id_quantity">Quantity <span class="text-red">*</span></label>
+              <input
+                type="number"
+                name="quantity"
+                class="form-control"
+                id="id_quantity"
+                value="{{ form.quantity.value|default_if_none:'' }}"
+                required
+              >
+              {% if form.quantity.errors %}
+                <span class="help-block">{{ form.quantity.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="box-footer">
+              <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {{ action }}</button>
+              <a href="{% url 'varient_index' %}" class="btn btn-default"><i class="fa fa-times"></i> Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="{% static 'plugins/select2/select2.min.js' %}"></script>
+<link rel="stylesheet" href="{% static 'plugins/select2/select2.min.css' %}">
+<script>
+  $(document).ready(function() {
+    $('.select2').select2({
+      placeholder: "Select an option",
+      allowClear: true
+    });
+  });
+</script>
+{% endblock %}

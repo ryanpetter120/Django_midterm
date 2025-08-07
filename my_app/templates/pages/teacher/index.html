@@ -1,0 +1,46 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h2>Teacher List</h2>
+  <a href="{% url 'create_teacher' %}" class="btn btn-primary mb-3">+ Add Teacher</a>
+  <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Photo</th>
+        <th>Full Name</th>
+        <th>Gender</th>
+        <th>DOB</th>
+        <th>Salary</th>
+        <th>Subject</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for teacher in teachers %}
+      <tr>
+        <td>
+          {% if teacher.photo %}
+            <img src="{{ teacher.photo.url }}" width="50" height="50" class="rounded">
+          {% else %}
+            No photo
+          {% endif %}
+        </td>
+        <td>{{ teacher.first_name }} {{ teacher.last_name }}</td>
+        <td>{{ teacher.get_gender_display }}</td>
+        <td>{{ teacher.date_of_birth }}</td>
+        <td>${{ teacher.salary }}</td>
+        <td>{{ teacher.subject.subject_name }}</td>
+        <td>
+          <a href="{% url 'edit_teacher' teacher.id %}" class="btn btn-sm btn-warning">Edit</a>
+          <a href="{% url 'delete_teacher' teacher.id %}" class="btn btn-sm btn-danger">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7">No teachers found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

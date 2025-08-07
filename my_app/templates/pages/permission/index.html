@@ -1,0 +1,157 @@
+{% extends "index.html" %}
+{% load static %}
+
+{% block content %}
+<section class="content">
+  <div class="row">
+    <div class="col-xs-12">
+      <div class="box box-primary">
+        <div class="box-header with-border">
+          <h3 class="box-title">Permissions</h3>
+          <div class="box-tools pull-right">
+            <a href="{% url 'permission_create' %}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Add Permission</a>
+          </div>
+        </div>
+        <div class="box-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <!-- Show entries dropdown -->
+            <form method="get" id="entriesForm" class="d-flex align-items-center">
+              <label for="per_page" class="me-2 mb-0">Show</label>
+              <select name="per_page" id="per_page" class="form-control input-sm" style="width: auto;" onchange="document.getElementById('entriesForm').submit()">
+                <option value="5" {% if per_page == "5" %}selected{% endif %}>5</option>
+                <option value="10" {% if per_page == "10" %}selected{% endif %}>10</option>
+                <option value="20" {% if per_page == "20" %}selected{% endif %}>20</option>
+              </select>
+              <label for="per_page" class="ms-2 mb-0">entries</label>
+              <input type="hidden" name="q" value="{{ query }}">
+              <input type="hidden" name="sort" value="{{ sort }}">
+              <input type="hidden" name="dir" value="{{ direction }}">
+            </form>
+
+            <!-- Search Form -->
+            <form method="get" class="mb-0">
+              <div class="input-group input-group-sm" style="width: 200px;">
+                <input
+                  type="text"
+                  name="q"
+                  class="form-control"
+                  placeholder="Search by name or codename..."
+                  value="{{ query }}"
+                />
+                <input type="hidden" name="per_page" value="{{ per_page }}">
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <input type="hidden" name="dir" value="{{ direction }}">
+                <span class="input-group-btn">
+                  <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                </span>
+              </div>
+            </form>
+          </div>
+
+          <table id="permissionTable" class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                 <th>
+                  <a href="?q={{ query }}&per_page={{ per_page }}&page={{ permissions.number }}&sort=name&dir={% if sort == 'name' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                    ID
+                  
+                  </a>
+                </th>
+                <th>
+                  <a href="?q={{ query }}&per_page={{ per_page }}&page={{ permissions.number }}&sort=name&dir={% if sort == 'name' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                    Name
+                    <i class="fa {% if sort == 'name' %}{% if direction == 'asc' %}fa-sort-asc{% else %}fa-sort-desc{% endif %}{% else %}fa-sort{% endif %}"></i>
+                  </a>
+                </th>
+                <th>
+                  <a href="?q={{ query }}&per_page={{ per_page }}&page={{ permissions.number }}&sort=codename&dir={% if sort == 'codename' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                    Codename
+                    <i class="fa {% if sort == 'codename' %}{% if direction == 'asc' %}fa-sort-asc{% else %}fa-sort-desc{% endif %}{% else %}fa-sort{% endif %}"></i>
+                  </a>
+                </th>
+                <th>
+                  <a href="?q={{ query }}&per_page={{ per_page }}&page={{ permissions.number }}&sort=content_type&dir={% if sort == 'content_type' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                    Content Type
+                    <i class="fa {% if sort == 'content_type' %}{% if direction == 'asc' %}fa-sort-asc{% else %}fa-sort-desc{% endif %}{% else %}fa-sort{% endif %}"></i>
+                  </a>
+                </th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for permission in permissions %}
+                <tr>
+                  <td>{{ forloop.counter }}</td>
+                  <td>{{ permission.name }}</td>
+                  <td>{{ permission.codename }}</td>
+                  <td>{{ permission.content_type.app_label }}.{{ permission.content_type.model }}</td>
+                  <td>
+                    <a href="{% url 'permission_edit' permission.id %}" class="btn btn-primary btn-sm"><i class="fa fa-edit"></i> Edit</a>
+                    <a href="{% url 'permission_delete' permission.id %}" class="btn btn-danger btn-sm"><i class="fa fa-trash-o"></i> Delete</a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" class="text-center">No permissions found.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+
+          <!-- Pagination and Entries Info -->
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div>
+              Showing {{ permissions.start_index }} to {{ permissions.end_index }} of {{ permissions.paginator.count }} entries
+            </div>
+            <nav aria-label="Page navigation">
+              <ul class="pagination pagination-sm">
+                {% if permissions.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?q={{ query }}&per_page={{ per_page }}&sort={{ sort }}&dir={{ direction }}&page={{ permissions.previous_page_number }}">Previous</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                {% for num in permissions.paginator.page_range %}
+                <li class="page-item {% if permissions.number == num %}active{% endif %}">
+                  <a class="page-link" href="?q={{ query }}&per_page={{ per_page }}&sort={{ sort }}&dir={{ direction }}&page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                {% if permissions.paginator.page_range|length == 0 %}
+                <li class="page-item active">
+                  <a class="page-link" href="?q={{ query }}&per_page={{ per_page }}&sort={{ sort }}&dir={{ direction }}&page=1">1</a>
+                </li>
+                {% endif %}
+
+                {% if permissions.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?q={{ query }}&per_page={{ per_page }}&sort={{ sort }}&dir={{ direction }}&page={{ permissions.next_page_number }}">Next</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="{% static 'plugins/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'plugins/datatables/dataTables.bootstrap.min.js' %}"></script>
+<script>
+  $(document).ready(function() {
+    $('#permissionTable').DataTable({
+      "paging": false, // Disable DataTables pagination to use Django's
+      "lengthChange": false, // Disable entries dropdown (using Django's)
+      "searching": false, // Disable DataTables search (using Django's)
+      "ordering": false, // Disable DataTables sorting to use Django's server-side sorting
+      "info": false, // Disable DataTables' info (using Django's below)
+      "autoWidth": false
+    });
+  });
+</script>
+{% endblock %}

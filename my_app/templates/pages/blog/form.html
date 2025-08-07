@@ -1,0 +1,98 @@
+{% extends "index.html" %}
+{% load static %}
+
+{% block page_title %}
+{{ page_name|default:"Blog Form" }}
+<small>{{ page_subtitle|default:"Manage blog" }}</small>
+{% endblock %}
+
+{% block breadcrumb %}
+<li><a href="{% url 'content' %}"><i class="fa fa-dashboard"></i> Home</a></li>
+<li><a href="{% url 'blog_index' %}">Blogs</a></li>
+<li class="active">{{ page_name|default:"Blog Form" }}</li>
+{% endblock %}
+
+{% block content %}
+<section class="content">
+  <div class="row">
+    <div class="col-md-6 col-md-offset-3">
+      <div class="box box-primary">
+        <div class="box-header with-border">
+          <h3 class="box-title">{{ action }} Blog</h3>
+        </div>
+        <div class="box-body">
+          <form method="post" role="form" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.errors %}
+              <div class="alert alert-danger alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                <h4><i class="icon fa fa-exclamation-circle"></i> Errors:</h4>
+                <ul>
+                  {% for field in form %}
+                    {% for error in field.errors %}
+                      <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                  {% endfor %}
+                  {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            <div class="form-group {% if form.image.errors %}has-error{% endif %}">
+              <label for="id_image">Image</label>
+              <input
+                type="file"
+                name="image"
+                class="form-control"
+                id="id_image"
+              >
+              {% if form.instance.image %}
+                <img src="{{ form.instance.image.url }}" alt="Current" class="mt-2" width="100">
+              {% endif %}
+              {% if form.image.errors %}
+                <span class="help-block">{{ form.image.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group {% if form.title.errors %}has-error{% endif %}">
+              <label for="id_title">Title <span class="text-red">*</span></label>
+              <input
+                type="text"
+                name="title"
+                class="form-control"
+                id="id_title"
+                value="{{ form.title.value|default_if_none:'' }}"
+                required
+              >
+              {% if form.title.errors %}
+                <span class="help-block">{{ form.title.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group {% if form.content.errors %}has-error{% endif %}">
+              <label for="id_content">Content <span class="text-red">*</span></label>
+              <textarea
+                name="content"
+                class="form-control"
+                id="id_content"
+                rows="5"
+                required
+              >{{ form.content.value|default_if_none:'' }}</textarea>
+              {% if form.content.errors %}
+                <span class="help-block">{{ form.content.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="box-footer">
+              <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {{ action }}</button>
+              <a href="{% url 'blog_index' %}" class="btn btn-default"><i class="fa fa-times"></i> Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "index.html" %}
+{% load static %}
+
+{% block content %}
+<section class="content">
+  <div class="row">
+    <div class="col-xs-12">
+      <div class="box box-primary">
+        <div class="box-header with-border">
+          <h3 class="box-title">Users</h3>
+          <div class="box-tools pull-right">
+            <a href="{% url 'user_create' %}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Add User</a>
+          </div>
+        </div>
+        <div class="box-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <!-- Show entries dropdown -->
+            <form method="get" id="entriesForm" class="d-flex align-items-center">
+              <label for="per_page" class="me-2 mb-0">Show</label>
+              <select name="per_page" id="per_page" class="form-control input-sm" style="width: auto;" onchange="document.getElementById('entriesForm').submit()">
+                <option value="5" {% if per_page == "5" %}selected{% endif %}>5</option>
+                <option value="10" {% if per_page == "10" %}selected{% endif %}>10</option>
+                <option value="20" {% if per_page == "20" %}selected{% endif %}>20</option>
+              </select>
+              <label for="per_page" class="ms-2 mb-0">entries</label>
+              <input type="hidden" name="q" value="{{ query }}">
+              <input type="hidden" name="sort" value="{{ sort }}">
+              <input type="hidden" name="dir" value="{{ direction }}">
+            </form>
+
+            <!-- Search Form -->
+            <form method="get" class="mb-0">
+              <div class="input-group input-group-sm" style="width: 200px;">
+                <input
+                  type="text"
+                  name="q"
+                  class="form-control"
+                  placeholder="Search by username, email, or name..."
+                  value="{{ query }}"
+                />
+                <input type="hidden" name="per_page" value="{{ per_page }}">
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <input type="hidden" name="dir" value="{{ direction }}">
+                <span class="input-group-btn">
+                  <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                </span>
+              </div>
+            </form>
+          </div>
+
+          <table id="userTable" class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>
+                  <a href="?q={{ query }}&per_page={{ per_page }}&page={{ users.number }}&sort=username&dir={% if sort == 'username' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                    Username
+                    <i class="fa {% if sort == 'username' %}{% if direction == 'asc' %}fa-sort-asc{% else %}fa-sort-desc{% endif %}{% else %}fa-sort{% endif %}"></i>
+                  </a>
+                </th>
+                <th>
+                  <a href="?q={{ query }}&per_page={{ per_page }}&page={{ users.number }}&sort=email&dir={% if sort == 'email' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                    Email
+                    <i class="fa {% if sort == 'email' %}{% if direction == 'asc' %}fa-sort-asc{% else %}fa-sort-desc{% endif %}{% else %}fa-sort{% endif %}"></i>
+                  </a>
+                </th>
+                <th>
+                  <a href="?q={{ query }}&per_page={{ per_page }}&page={{ users.number }}&sort=first_name&dir={% if sort == 'first_name' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                    First Name
+                    <i class="fa {% if sort == 'first_name' %}{% if direction == 'asc' %}fa-sort-asc{% else %}fa-sort-desc{% endif %}{% else %}fa-sort{% endif %}"></i>
+                  </a>
+                </th>
+                <th>
+                  <a href="?q={{ query }}&per_page={{ per_page }}&page={{ users.number }}&sort=last_name&dir={% if sort == 'last_name' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                    Last Name
+                    <i class="fa {% if sort == 'last_name' %}{% if direction == 'asc' %}fa-sort-asc{% else %}fa-sort-desc{% endif %}{% else %}fa-sort{% endif %}"></i>
+                  </a>
+                </th>
+                <th>Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in users %}
+                <tr>
+                  <td>{{ user.username }}</td>
+                  <td>{{ user.email|default:'-' }}</td>
+                  <td>{{ user.first_name|default:'-' }}</td>
+                  <td>{{ user.last_name|default:'-' }}</td>
+                  <td>
+                    {% if user.is_active %}
+                      <span class="label label-success">Active</span>
+                    {% else %}
+                      <span class="label label-danger">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{% url 'user_edit' user.id %}" class="btn btn-primary btn-sm"><i class="fa fa-edit"></i> Edit</a>
+                    <a href="{% url 'user_delete' user.id %}" class="btn btn-danger btn-sm"><i class="fa fa-trash-o"></i> Delete</a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center">No users found.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+
+          <!-- Pagination and Entries Info -->
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div>
+              Showing {{ users.start_index }} to {{ users.end_index }} of {{ users.paginator.count }} entries
+            </div>
+            <nav aria-label="Page navigation">
+              <ul class="pagination pagination-sm">
+                {% if users.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?q={{ query }}&per_page={{ per_page }}&sort={{ sort }}&dir={{ direction }}&page={{ users.previous_page_number }}">Previous</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                {% for num in users.paginator.page_range %}
+                <li class="page-item {% if users.number == num %}active{% endif %}">
+                  <a class="page-link" href="?q={{ query }}&per_page={{ per_page }}&sort={{ sort }}&dir={{ direction }}&page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                {% if users.paginator.page_range|length == 0 %}
+                <li class="page-item active">
+                  <a class="page-link" href="?q={{ query }}&per_page={{ per_page }}&sort={{ sort }}&dir={{ direction }}&page=1">1</a>
+                </li>
+                {% endif %}
+
+                {% if users.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?q={{ query }}&per_page={{ per_page }}&sort={{ sort }}&dir={{ direction }}&page={{ users.next_page_number }}">Next</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="{% static 'plugins/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'plugins/datatables/dataTables.bootstrap.min.js' %}"></script>
+<script>
+  $(document).ready(function() {
+    $('#userTable').DataTable({
+      "paging": false, // Disable DataTables pagination to use Django's
+      "lengthChange": false, // Disable entries dropdown (using Django's)
+      "searching": false, // Disable DataTables search (using Django's)
+      "ordering": false, // Disable DataTables sorting to use Django's server-side sorting
+      "info": false, // Disable DataTables' info (using Django's below)
+      "autoWidth": false
+    });
+  });
+</script>
+{% endblock %}

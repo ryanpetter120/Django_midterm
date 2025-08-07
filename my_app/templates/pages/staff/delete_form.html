@@ -1,0 +1,17 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center ">
+    <div class=" text-center border p-4 shadow rounded">
+      <h4 class="mb-4">
+        Are you sure you want to delete <strong>{{ category.name }}</strong>?
+      </h4>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger me-2">Delete</button>
+        <a href="{% url 'category_index' %}" class="btn btn-secondary">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

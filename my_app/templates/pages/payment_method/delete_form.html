@@ -1,0 +1,39 @@
+{% extends "index.html" %}
+{% load static %}
+
+{% block page_title %}
+{{ page_name|default:"Delete Payment Method" }}
+<small>{{ page_subtitle|default:"Confirm payment method deletion" }}</small>
+{% endblock %}
+
+{% block breadcrumb %}
+<li><a href="{% url 'content' %}"><i class="fa fa-dashboard"></i> Home</a></li>
+<li><a href="{% url 'payment_method_index' %}">Payment Methods</a></li>
+<li class="active">{{ page_name|default:"Delete Payment Method" }}</li>
+{% endblock %}
+
+{% block content %}
+<section class="content">
+  <div class="row">
+    <div class="col-md-6 col-md-offset-3">
+      <div class="box box-danger">
+        <div class="box-header with-border">
+          <h3 class="box-title">Delete Payment Method</h3>
+        </div>
+        <div class="box-body">
+          <div class="text-center">
+            <p class="mb-4">
+              Are you sure you want to delete <strong>{{ payment_method.name }}</strong>?
+            </p>
+            <form method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger"><i class="fa fa-trash"></i> Delete</button>
+              <a href="{% url 'payment_method_index' %}" class="btn btn-default"><i class="fa fa-times"></i> Cancel</a>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

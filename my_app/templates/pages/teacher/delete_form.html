@@ -1,0 +1,11 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h4>Are you sure you want to delete <strong>{{ teacher.first_name }} {{ teacher.last_name }}</strong>?</h4>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a href="{% url 'teacher_index' %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}
